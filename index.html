@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي السرعة القصوى - برمجة كودو</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* الهوية البصرية المستوحاة من الملفات المرفقة */
+            --primary-purple: #9370db;
+            --accent-cyan: #48cae4;
+            --dark-space: #1a1a2e;
+            --gold: #ffd700;
+            --success-green: #2ecc71;
+            --text-white: #ffffff;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #4b0082, #008b8b);
+            margin: 0; padding: 20px;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; color: var(--text-white);
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%; max-width: 850px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(25px);
+            border-radius: 40px; padding: 40px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            text-align: center; position: relative;
+        }
+
+        /* نظام النقاط والتلعيب */
+        .stats-header {
+            display: flex; justify-content: space-around; align-items: center;
+            background: rgba(0,0,0,0.4); padding: 15px 30px;
+            border-radius: 100px; margin-bottom: 35px;
+            border: 1px solid var(--accent-cyan);
+        }
+
+        .stat-item { font-size: 1.1rem; font-weight: bold; }
+        .stat-value { color: var(--accent-cyan); font-size: 1.5rem; margin-right: 5px; }
+        .star-rating { color: var(--gold); font-size: 1.7rem; letter-spacing: 3px; }
+
+        /* منطقة بناء الكود البصري */
+        .visual-code-area {
+            background: rgba(26, 26, 46, 0.8);
+            border-radius: 20px; padding: 25px;
+            margin-bottom: 30px; display: flex;
+            align-items: center; justify-content: center;
+            gap: 15px; min-height: 110px;
+            border: 2px dashed var(--primary-purple);
+        }
+
+        .code-block {
+            padding: 12px 20px; background: rgba(255,255,255,0.05);
+            border-radius: 12px; border: 1px solid #444;
+            font-weight: bold; transition: all 0.5s ease;
+        }
+
+        .block-active { 
+            background: var(--accent-cyan); 
+            color: var(--dark-space); 
+            box-shadow: 0 0 15px var(--accent-cyan);
+            transform: scale(1.05);
+        }
+
+        /* السؤال والخيارات */
+        .mission-text { font-size: 1.4rem; margin-bottom: 30px; line-height: 1.5; }
+
+        .options-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+        }
+
+        .option-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid var(--primary-purple);
+            color: var(--text-white); padding: 22px;
+            border-radius: 20px; cursor: pointer;
+            font-size: 1.1rem; transition: 0.3s;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        .option-card:hover {
+            background: var(--primary-purple);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(147, 112, 219, 0.4);
+        }
+
+        /* شريط التقدم */
+        .progress-box { margin-top: 40px; }
+        .progress-track {
+            width: 100%; height: 10px; background: rgba(255,255,255,0.1);
+            border-radius: 20px; overflow: hidden;
+        }
+        #progress-fill { width: 0%; height: 100%; background: var(--success-green); transition: 0.6s ease; }
+
+        /* شاشة الفوز */
+        .win-modal {
+            display: none; position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%; background: var(--dark-space);
+            border-radius: 40px; z-index: 100;
+            flex-direction: column; justify-content: center; align-items: center;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        @media (max-width: 600px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .stats-header { flex-direction: column; gap: 15px; border-radius: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="stats-header">
+        <div class="stat-item">النقاط: <span id="score-val" class="stat-value">0</span></div>
+        <div class="stat-item" id="rank">المستوى: مبرمج ناشئ</div>
+        <div class="stat-item star-rating" id="stars-display">☆☆☆</div>
+    </div>
+
+    <h2 style="color: var(--accent-cyan);">الدرس الثاني: برمجة السرعة القصوى ⚡</h2>
+    
+    <div class="visual-code-area" id="code-preview">
+        <div class="code-block" id="b1">WHEN [Keyboard]</div>
+        <div class="code-block" id="b2">DO [?]</div>
+        <div class="code-block" id="b3" style="display:none;">[Move]</div>
+        <div class="code-block" id="b4" style="display:none;">[Quickly]</div>
+    </div>
+
+    <div class="mission-text" id="mission-desc">جاري تحميل بيانات الدرس...</div>
+
+    <div class="options-grid" id="choices-grid">
+        </div>
+
+    <div class="progress-box">
+        <p style="font-size: 0.9rem; margin-bottom: 10px; opacity: 0.7;">اكتمال المهمة البرمجية</p>
+        <div class="progress-track">
+            <div id="progress-fill"></div>
+        </div>
+    </div>
+
+    <div id="win-overlay" class="win-modal">
+        <h1 style="color: var(--gold); font-size: 5rem; margin: 0;">🏆</h1>
+        <h2 style="margin: 10px 0;">مبروك يا بطل!</h2>
+        <p id="final-stats-msg" style="font-size: 1.3rem; margin-bottom: 30px;"></p>
+        <button class="option-card" style="padding: 15px 60px;" onclick="location.reload()">العب مجدداً 🔄</button>
+    </div>
+</div>
+
+<script>
+    const lessonData = [
+        {
+            q: "لبدء برمجة حركة الشخصية، أين نضغط أولاً لإضافة فعل التنفيذ؟",
+            options: ["إشارة (+) في مربع DO", "أيقونة السطوع", "زر الحذف", "مربع WHEN"],
+            correct: 0,
+            updateBlock: "b2",
+            text: "DO: +"
+        },
+        {
+            q: "ما هو الأمر المسؤول عن جعل الكائن يتحرك وينتقل في العالم الافتراضي؟",
+            options: ["Eat", "Move (تحرك)", "Jump", "Speak"],
+            correct: 1,
+            updateBlock: "b3",
+            text: "Move"
+        },
+        {
+            q: "نريد الآن زيادة سرعة الحركة.. أين نضغط لإضافة 'تعديل' على فعل المشي؟",
+            options: ["بجانب WHEN", "على الكائن نفسه", "إشارة (+) بجانب Move", "إغلاق اللعبة"],
+            correct: 2,
+            updateBlock: "b3",
+            text: "Move: +"
+        },
+        {
+            q: "أي من هذه الخيارات يجعل الشخصية تتحرك بسرعة البرق؟",
+            options: ["Slowly", "Quickly (بسرعة)", "Once", "Wait"],
+            correct: 1,
+            updateBlock: "b4",
+            text: "Quickly"
+        }
+    ];
+
+    let stepIndex = 0;
+    let totalScore = 0;
+
+    function renderStep() {
+        if (stepIndex >= lessonData.length) {
+            showCompletion();
+            return;
+        }
+
+        const currentData = lessonData[stepIndex];
+        document.getElementById('mission-desc').innerText = currentData.q;
+        const grid = document.getElementById('choices-grid');
+        grid.innerHTML = '';
+
+        currentData.options.forEach((opt, i) => {
+            const card = document.createElement('div');
+            card.className = 'option-card';
+            card.innerText = opt;
+            card.onclick = () => processAnswer(i);
+            grid.appendChild(card);
+        });
+
+        updateProgressBar();
+    }
+
+    function processAnswer(selectedIdx) {
+        if (selectedIdx === lessonData[stepIndex].correct) {
+            totalScore += 200;
+            
+            // تحديث البلوك البصري
+            const block = document.getElementById(lessonData[stepIndex].updateBlock);
+            block.style.display = 'block';
+            block.innerText = lessonData[stepIndex].text;
+            block.classList.add('block-active');
+
+            stepIndex++;
+            refreshStats();
+            setTimeout(renderStep, 500);
+        } else {
+            totalScore = Math.max(0, totalScore - 50);
+            alert("❌ إجابة غير دقيقة! تذكر أننا نريد برمجة 'الفعل' داخل DO.");
+            refreshStats();
+        }
+    }
+
+    function refreshStats() {
+        document.getElementById('score-val').innerText = totalScore;
+        
+        // النجوم
+        const starCount = Math.floor((stepIndex / lessonData.length) * 3);
+        let str = "";
+        for(let i=0; i<3; i++) str += i < starCount ? "★" : "☆";
+        document.getElementById('stars-display').innerText = str;
+
+        // الألقاب
+        const rank = document.getElementById('rank');
+        if(stepIndex === 2) rank.innerText = "المستوى: مبرمج ذكي";
+        if(stepIndex === 4) rank.innerText = "المستوى: محترف سرعة";
+    }
+
+    function updateProgressBar() {
+        const percent = (stepIndex / lessonData.length) * 100;
+        document.getElementById('progress-fill').style.width = percent + "%";
+    }
+
+    function showCompletion() {
+        document.getElementById('progress-fill').style.width = "100%";
+        document.getElementById('stars-display').innerText = "★★★";
+        document.getElementById('win-overlay').style.display = 'flex';
+        document.getElementById('final-stats-msg').innerText = `أنهيت برمجة السرعة بنجاح! \n مجموع نقاطك: ${totalScore}`;
+    }
+
+    // انطلاق
+    window.onload = renderStep;
+</script>
+
+</body>
+</html>
